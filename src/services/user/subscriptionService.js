@@ -20,4 +20,13 @@ export const subscriptionService = {
 
     getStatistics: () =>
         api.get('/subscriptions/statistics'),
+
+    createPlan: (data) =>
+        api.post('/subscription-plans/save', data),
+
+    updatePlan: (id, data) =>
+        api.put(`/subscription-plans/update/${id}`, data),
+
+    togglePlan: (id) =>
+        api.patch(`/subscription-plans/toggle/${id}`),
 }

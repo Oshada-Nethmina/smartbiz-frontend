@@ -8,8 +8,7 @@ import { PageHeader, SectionCard } from '@/components/common/UI'
 export default function SalesDetail({ saleId, onClose }) {
     const { id: paramId } = useParams(); const navigate = useNavigate()
     const id = saleId || paramId
-    console.log("saleId =", saleId);
-    console.log("paramId =", paramId);
+    
     const [sale, setSale] = useState(null)
 
     const handleCancel = () => {
@@ -20,17 +19,12 @@ export default function SalesDetail({ saleId, onClose }) {
     useEffect(() => {
         if (!id) return;
 
-        console.log("Loading sale:", id);
+        
 
         salesService
             .getById(id)
-            .then(r => {
-                console.log("Response:", r.data);
-                setSale(r.data);
-            })
-            .catch(err => {
-                console.error("Failed to load sale", err);
-            });
+            .then(r => setSale(r.data))
+            .catch(handleCancel);
 
     }, [id]);
 

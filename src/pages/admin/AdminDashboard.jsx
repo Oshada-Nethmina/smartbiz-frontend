@@ -9,27 +9,15 @@ import {
   TrendingUp, TrendingDown, ArrowForward,
 } from '@mui/icons-material'
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
-import { adminService, businessService } from '@/services'
+import { adminService, businessService, subscriptionService, userService } from '@/services'
+import { monthlyTotals } from '@/utils/date'
+import { countsByType } from './aiTypes'
 import { PageHeader, SectionCard } from '@/components/common/UI'
 
 const PURPLE = '#7C3AED'
 const PIE_COLORS = ['#7C3AED', '#A855F7', '#C4B5FD', '#EDE9FE']
 
-const MOCK_GROWTH = [
-  { month: 'Jan', businesses: 12, users: 45 },
-  { month: 'Feb', businesses: 18, users: 67 },
-  { month: 'Mar', businesses: 25, users: 92 },
-  { month: 'Apr', businesses: 31, users: 118 },
-  { month: 'May', businesses: 40, users: 145 },
-  { month: 'Jun', businesses: 52, users: 187 },
-]
-
-const MOCK_PLANS = [
-  { name: 'Free', value: 42 },
-  { name: 'Starter', value: 28 },
-  { name: 'Pro', value: 18 },
-  { name: 'Enterprise', value: 12 },
-]
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 function StatCard({ icon, title, value, sub, color = PURPLE, trend }) {
   return (
@@ -89,26 +77,39 @@ const CustomTooltip = ({ active, payload, label }) => {
 export default function AdminDashboard() {
   const navigate = useNavigate()
   const [stats, setStats] = useState(null)
-  const [recentBusinesses, setRecentBusinesses] = useState([])
+  const [businesses, setBusinesses] = useState([])
+  const [users, setUsers] = useState([])
+  const [plans, setPlans] = useState([])
+  const [aiUsage, setAiUsage] = useState(null)
+  const [weekAgo] = useState(() => Date.now() - WEEK_MS)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     Promise.allSettled([
       adminService.getStats(),
       businessService.getAll(),
-    ]).then(([statsR, bizR]) => {
+      userService.getAll(),
+      subscriptionService.getStatistics(),
+      adminService.getAIUsage(),
+    ]).then(([statsR, bizR, usersR, subsR, aiR]) => {
       if (statsR.value) setStats(statsR.value.data)
-      if (bizR.value) {
-        const all = bizR.value.data || []
-        setRecentBusinesses(all.slice(0, 5))
-      }
+      if (bizR.value) setBusinesses(bizR.value.data || [])
+      if (usersR.value) setUsers(usersR.value.data || [])
+      if (subsR.value) setPlans(subsR.value.data.planUsage.map(p => ({ name: p.plan, value: p.totalBusinesses })))
+      if (aiR.value) setAiUsage(aiR.value.data)
     }).finally(() => setLoading(false))
   }, [])
 
+  const newThisWeek = (items) => {
+    const n = items.filter(x => x.createdAt && new Date(x.createdAt) >= weekAgo).length
+    return { sub: `+${n} this week`, trend: n > 0 ? 'up' : undefined }
+  }
+  const recentBusinesses = [...businesses].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 5)
+
   const statCards = [
-    { icon: <Business />, title: 'Total Businesses', value: stats?.totalBusinesses, sub: '+5 this week', trend: 'up', color: PURPLE },
-    { icon: <People />, title: 'Total Users', value: stats?.totalUsers, sub: '+12 this week', trend: 'up', color: '#2563EB' },
-    { icon: <Star />, title: 'Active Subscriptions', value: stats?.activeSubscription, sub: 'Paying customers', color: '#D97706' },
+    { icon: <Business />, title: 'Total Businesses', value: stats?.totalBusinesses, ...newThisWeek(businesses), color: PURPLE },
+    { icon: <People />, title: 'Total Users', value: stats?.totalUsers, ...newThisWeek(users), color: '#2563EB' },
+    { icon: <Star />, title: 'Active Subscriptions', value: stats?.activeSubscription, sub: 'All plans', color: '#D97706' },
     { icon: <AutoAwesome />, title: 'AI Requests Today', value: stats?.aiRequests, sub: 'Across all businesses', color: '#10B981' },
   ]
 
@@ -131,7 +132,7 @@ export default function AdminDashboard() {
         <Grid size={{ xs:12, lg:8 }}>
           <SectionCard title="Platform Growth" action={<Chip label="Last 6 months" size="small" variant="outlined" sx={{ fontWeight: 600, borderColor: '#7C3AED', color: '#7C3AED' }} />}>
             <ResponsiveContainer width="100%" height={230}>
-              <AreaChart data={MOCK_GROWTH}>
+              <AreaChart data={monthlyTotals({ businesses, users })}>
                 <defs>
                   <linearGradient id="biz" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={PURPLE} stopOpacity={0.18} />
@@ -158,8 +159,8 @@ export default function AdminDashboard() {
           <SectionCard title="Subscription Plans">
             <ResponsiveContainer width="100%" height={230}>
               <PieChart>
-                <Pie data={MOCK_PLANS} cx="50%" cy="45%" innerRadius={55} outerRadius={85} paddingAngle={3} dataKey="value">
-                  {MOCK_PLANS.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                <Pie data={plans} cx="50%" cy="45%" innerRadius={55} outerRadius={85} paddingAngle={3} dataKey="value">
+                  {plans.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
                 </Pie>
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
                 <RTooltip formatter={(v, n) => [`${v} businesses`, n]} />
@@ -217,15 +218,10 @@ export default function AdminDashboard() {
         <Grid size={{ xs:12, lg:5 }}>
           <SectionCard title="AI Usage by Feature">
             <ResponsiveContainer width="100%" height={210}>
-              <BarChart data={[
-                { feature: 'Insights', count: 145 },
-                { feature: 'Email', count: 87 },
-                { feature: 'Marketing', count: 63 },
-                { feature: 'Invoice', count: 41 },
-              ]} layout="vertical">
+              <BarChart data={countsByType(aiUsage)} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="feature" type="category" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} width={65} />
+                <YAxis dataKey="label" type="category" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} width={115} />
                 <RTooltip formatter={(v) => [`${v} requests`, 'Count']} />
                 <Bar dataKey="count" name="Requests" fill={PURPLE} radius={[0, 5, 5, 0]} opacity={0.85} />
               </BarChart>

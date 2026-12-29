@@ -24,17 +24,16 @@ export default function Login() {
         try {
             const user = await login(form.email, form.password)
 
-            console.log("Logged in user:", user);
+            
 
             if (user.role?.toUpperCase() === 'ADMIN') {
-                navigate('/admin/dashboard', { replace: true })
+                navigate('/admin', { replace: true })
             } else {
                 navigate('/dashboard', { replace: true })
             }
         } catch (err) {
             const msg =
                 err.response?.data?.message ||
-                err.response?.data ||
                 err.message ||
                 'Login failed'
             setError(msg)

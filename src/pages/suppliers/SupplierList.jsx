@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { Box, Button, Stack, IconButton, Tooltip, Dialog, DialogTitle, DialogContent } from '@mui/material'
 import { Add, Edit, Delete } from '@mui/icons-material'
 import { supplierService } from '@/services'
@@ -9,7 +9,7 @@ import SupplierForm from './SupplierForm'
 import toast from 'react-hot-toast'
 
 export default function SupplierList() {
-    const { business } = useBusiness(); const navigate = useNavigate()
+    const { business } = useBusiness()
     const [suppliers, setSuppliers] = useState([]); const [loading, setLoading] = useState(true)
     const [deleteId, setDeleteId] = useState(null); const [deleting, setDeleting] = useState(false)
     const [isFormOpen, setIsFormOpen] = useState(false)

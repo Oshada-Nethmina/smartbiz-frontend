@@ -22,7 +22,7 @@ export default function ProductForm({ onClose, onSuccess, productId }) {
 
     useEffect(() => {
         if (business?.id) supplierService.getAll(business.id).then(r => setSuppliers(r.data))
-        if (isEdit) productService.getById(id).then(r => setForm({ name: r.data.name, category: r.data.category || '', cost: r.data.cost || '', quantity: r.data.quantity || '', supplierId: r.data.supplierId || '' }))
+        if (isEdit) productService.getById(id).then(r => setForm({ name: r.data.name, category: r.data.category || '', cost: r.data.cost ?? '', quantity: r.data.quantity ?? '', supplierId: r.data.supplierId ?? '' }))
     }, [id, business])
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
@@ -30,7 +30,7 @@ export default function ProductForm({ onClose, onSuccess, productId }) {
     const handleSubmit = async (e) => {
         e.preventDefault(); setLoading(true)
         try {
-            const payload = { ...form, businessId: business.id, cost: Number(form.cost), quantity: Number(form.quantity) }
+            const payload = { ...form, businessId: business.id, cost: Number(form.cost), quantity: Number(form.quantity), supplierId: form.supplierId || null }
             if (isEdit) await productService.update(business.id, id, payload); else await productService.create(payload)
             toast.success(`Product ${isEdit ? 'updated' : 'created'}`); 
             if (onSuccess) onSuccess()
@@ -46,8 +46,8 @@ export default function ProductForm({ onClose, onSuccess, productId }) {
                     <Grid container spacing={2.5}>
                         <Grid size={{ xs:12 }}><TextField label="Product Name" name="name" value={form.name} onChange={handleChange} required fullWidth /></Grid>
                         <Grid size={{ xs:12, sm:6 }}><TextField label="Category" name="category" value={form.category} onChange={handleChange} fullWidth /></Grid>
-                        <Grid size={{ xs:6, sm:3 }}><TextField label="Cost (LKR)" name="cost" type="number" value={form.cost} onChange={handleChange} required fullWidth /></Grid>
-                        <Grid size={{ xs:6, sm:3 }}><TextField label="Quantity" name="quantity" type="number" value={form.quantity} onChange={handleChange} required fullWidth /></Grid>
+                        <Grid size={{ xs:6, sm:3 }}><TextField label="Cost (LKR)" name="cost" type="number" value={form.cost} onChange={handleChange} required fullWidth inputProps={{ min: 0, step: 'any' }} /></Grid>
+                        <Grid size={{ xs:6, sm:3 }}><TextField label="Quantity" name="quantity" type="number" value={form.quantity} onChange={handleChange} required fullWidth inputProps={{ min: 0 }} /></Grid>
                         <Grid size={{ xs:12 }}>
                             <TextField select label="Supplier (Optional)" name="supplierId" value={form.supplierId} onChange={handleChange} fullWidth>
                                 <MenuItem value="">No supplier</MenuItem>
