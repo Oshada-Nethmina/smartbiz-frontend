@@ -14,7 +14,6 @@ const BLUE_DARK = '#1540b0'
 export default function Register() {
     const { register } = useAuth()
     const navigate = useNavigate()
-    const [role, setRole] = useState('OWNER')
     const [showPw, setShowPw] = useState(false)
     const [showConfirm, setShowConfirm] = useState(false)
     const [form, setForm] = useState({
@@ -38,13 +37,8 @@ export default function Register() {
         setLoading(true)
 
         try {
-            const payload = { ...form, role }
+            const payload = { ...form }
             delete payload.confirmPassword
-
-            if (role === 'ADMIN') {
-                delete payload.businessName
-                delete payload.businessAddress
-            }
 
             await register(payload)
 
@@ -68,44 +62,6 @@ export default function Register() {
                 <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
                     Get started with SmartBiz
                 </Typography>
-            </Box>
-
-            {/* ── Role Toggle Pill ──────────────────── */}
-            <Box
-                sx={{
-                    display: 'flex',
-                    background: '#E8EDF8',
-                    borderRadius: 99,
-                    p: '4px',
-                    mb: 3,
-                }}
-            >
-                {[
-                    { key: 'OWNER', label: 'Business Owner' },
-                    { key: 'ADMIN', label: 'Admin' },
-                ].map(({ key, label }) => (
-                    <Box
-                        key={key}
-                        onClick={() => setRole(key)}
-                        sx={{
-                            flex: 1, textAlign: 'center',
-                            py: 0.9, borderRadius: 99, cursor: 'pointer',
-                            fontWeight: 700, fontSize: 13.5,
-                            fontFamily: '"Plus Jakarta Sans", sans-serif',
-                            transition: 'all 0.2s ease',
-                            background: role === key
-                                ? 'linear-gradient(135deg, #1B4FD8, #4B73E0)'
-                                : 'transparent',
-                            color: role === key ? '#fff' : '#64748B',
-                            boxShadow: role === key
-                                ? '0 2px 10px rgba(27,79,216,0.35)'
-                                : 'none',
-                            userSelect: 'none',
-                        }}
-                    >
-                        {label}
-                    </Box>
-                ))}
             </Box>
 
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -155,13 +111,9 @@ export default function Register() {
                     }}
                 />
 
-                {/* Business fields — only for Business Owner */}
-                {role === 'OWNER' && (
-                    <>
-                        <TextField label="Business Name" name="businessName" value={form.businessName} onChange={handleChange} required fullWidth />
-                        <TextField label="Business Address (optional)" name="businessAddress" value={form.businessAddress} onChange={handleChange} fullWidth />
-                    </>
-                )}
+                {/* Business Info */}
+                <TextField label="Business Name" name="businessName" value={form.businessName} onChange={handleChange} required fullWidth />
+                <TextField label="Business Address (optional)" name="businessAddress" value={form.businessAddress} onChange={handleChange} fullWidth />
 
                 <Button
                     type="submit"
