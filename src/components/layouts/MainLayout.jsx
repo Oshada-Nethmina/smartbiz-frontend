@@ -1,12 +1,16 @@
 import React from 'react'
 import { Outlet } from 'react-router-dom'
-import { Box } from '@mui/material'
+import { Alert, Box, Button, CircularProgress } from '@mui/material'
+import { useAuth } from '@/context/AuthContext'
+import { useBusiness } from '@/context/BusinessContext'
 import Sidebar from './SideBar'
-import Topbar  from './Topbar'
+import Topbar  from './TopBar'
 
 const SIDEBAR_W  = 258
 
-export default function MainLayout({ children }) {
+export default function MainLayout() {
+    const { user } = useAuth()
+    const { business, loading, fetchBusiness } = useBusiness()
     return (
         <Box sx={{ display: 'flex', minHeight: '100vh', background: 'background.default' }}>
             <Sidebar />
@@ -31,7 +35,16 @@ export default function MainLayout({ children }) {
                         animation: 'fadeUp 0.3s ease both',
                     }}
                 >
-                    <Outlet />
+                    {/* Every page here works on one business, so wait until it is loaded */}
+                    {business ? <Outlet /> : loading ? (
+                        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}><CircularProgress /></Box>
+                    ) : user?.businessId ? (
+                        <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => fetchBusiness(user.businessId)}>Retry</Button>}>
+                            Your business information could not be loaded.
+                        </Alert>
+                    ) : (
+                        <Alert severity="warning">Your account is not linked to a business.</Alert>
+                    )}
                 </Box>
             </Box>
         </Box>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { Box, Button, Stack, IconButton, Tooltip, Chip, Dialog, DialogTitle, DialogContent } from '@mui/material'
 import { Add, Delete } from '@mui/icons-material'
 import { expenseService } from '@/services'
@@ -9,7 +9,7 @@ import ExpenseForm from './ExpenseForm'
 import toast from 'react-hot-toast'
 
 export default function ExpenseList() {
-    const { business } = useBusiness(); const navigate = useNavigate()
+    const { business } = useBusiness()
     const [expenses, setExpenses] = useState([]); const [loading, setLoading] = useState(true)
     const [deleteId, setDeleteId] = useState(null); const [deleting, setDeleting] = useState(false)
     const [isFormOpen, setIsFormOpen] = useState(false)
@@ -36,6 +36,7 @@ export default function ExpenseList() {
     const columns = [
         { key: 'date', label: 'Date', render: (v) => v ? new Date(v).toLocaleDateString() : '—' },
         { key: 'category', label: 'Category', render: (v) => <Chip label={v || 'Other'} size="small" color="warning" /> },
+        { key: 'description', label: 'Description', render: (v) => v || '—' },
         { key: 'amount', label: 'Amount', render: (v) => `LKR ${Number(v || 0).toLocaleString()}` },
         {
             key: 'actions', label: '', render: (_, row) => (

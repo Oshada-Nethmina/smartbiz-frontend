@@ -1,20 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Grid, Paper, Box, Typography, Stack, Chip, Button, Divider, alpha } from '@mui/material'
+import { Grid, Paper, Box, Typography, Stack, Chip, Button, Divider } from '@mui/material'
 import { ArrowForward, Warning } from '@mui/icons-material'
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { salesService, financeService, productService, customerService } from '@/services'
 import { useBusiness } from '@/context/BusinessContext'
 import { StatCard, SectionCard } from '@/components/common/UI'
 
-const MOCK_CHART = [
-    { month: 'Aug', revenue: 120000, expenses: 45000 },
-    { month: 'Sep', revenue: 98000, expenses: 38000 },
-    { month: 'Oct', revenue: 145000, expenses: 52000 },
-    { month: 'Nov', revenue: 132000, expenses: 48000 },
-    { month: 'Dec', revenue: 187000, expenses: 61000 },
-    { month: 'Jan', revenue: 156000, expenses: 55000 },
-]
+
 
 const fmt = (n) => `LKR ${Number(n || 0).toLocaleString()}`
 
@@ -37,7 +30,7 @@ export default function Dashboard() {
     const { business } = useBusiness()
     const navigate = useNavigate()
     const [stats, setStats] = useState(null)
-    const [chartData, setChartData] = useState(MOCK_CHART)
+    const [chartData, setChartData] = useState([])
     const [recentSales, setRecentSales] = useState([])
     const [lowStock, setLowStock] = useState([])
 
@@ -55,13 +48,13 @@ export default function Dashboard() {
             const custs = custR.value?.data || []
             setStats({
                 totalRevenue: sales.totalRevenue || 0,
-                totalExpenses: exp.total || 0,
-                netProfit: (sales.totalRevenue || 0) - (exp.total || 0),
+                totalExpenses: exp.totalExpenses || 0,
+                netProfit: (sales.totalRevenue || 0) - (exp.totalExpenses || 0),
                 totalCustomers: custs.length,
                 revenueChange: sales.change || 0,
                 expenseChange: exp.change || 0,
             })
-            setChartData(sales.chartData || MOCK_CHART)
+            setChartData(sales.chartData || [])
             setRecentSales(sales.recentSales || [])
             setLowStock(stockR.value?.data || [])
         })
@@ -72,9 +65,9 @@ export default function Dashboard() {
             {/* ── Stats ─────────────────────────────────── */}
             <Grid container spacing={2.5} sx={{ mb: 3 }}>
                 {[
-                    { title: 'Total Revenue', value: fmt(stats?.totalRevenue), change: stats?.revenueChange, icon: '💰', color: 'primary' },
-                    { title: 'Total Expenses', value: fmt(stats?.totalExpenses), change: stats?.expenseChange, icon: '💸', color: 'error' },
-                    { title: 'Net Profit', value: fmt(stats?.netProfit), icon: '📈', color: 'success' },
+                    { title: 'Revenue This Month', value: fmt(stats?.totalRevenue), change: stats?.revenueChange, icon: '💰', color: 'primary' },
+                    { title: 'Expenses This Month', value: fmt(stats?.totalExpenses), change: stats?.expenseChange, icon: '💸', color: 'error' },
+                    { title: 'Profit This Month', value: fmt(stats?.netProfit), icon: '📈', color: 'success' },
                     { title: 'Total Customers', value: stats?.totalCustomers ?? '—', icon: '👥', color: 'secondary' },
                 ].map((s) => (
                     <Grid size={{ xs: 12, sm: 6, xl: 3 }} key={s.title}>
@@ -98,7 +91,7 @@ export default function Dashboard() {
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
+                                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
                                 <YAxis tick={{ fontSize: 12, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
                                 <Tooltip content={<CustomTooltip />} />
                                 <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#1B4FD8" strokeWidth={2.5} fill="url(#rv)" />
@@ -112,7 +105,7 @@ export default function Dashboard() {
                         <ResponsiveContainer width="100%" height={230}>
                             <BarChart data={chartData}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
+                                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
                                 <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
                                 <Tooltip content={<CustomTooltip />} />
                                 <Bar dataKey="expenses" name="Expenses" fill="#EF4444" radius={[5, 5, 0, 0]} opacity={0.85} />
@@ -141,11 +134,11 @@ export default function Dashboard() {
                                 <Stack direction="row" justifyContent="space-between" alignItems="center" py={1.5}>
                                     <Box>
                                         <Typography variant="body2" fontWeight={600}>{s.customerName || 'Walk-in'}</Typography>
-                                        <Typography variant="caption" color="text.disabled">{s.date}</Typography>
+                                        <Typography variant="caption" color="text.disabled">{s.salesDate ? new Date(s.salesDate).toLocaleDateString() : ''}</Typography>
                                     </Box>
                                     <Stack direction="row" spacing={1.5} alignItems="center">
                                         <Chip label={s.paymentMethod || 'Cash'} size="small" color="info" />
-                                        <Typography variant="body2" fontWeight={700}>{fmt(s.total)}</Typography>
+                                        <Typography variant="body2" fontWeight={700}>{fmt(s.totalAmount)}</Typography>
                                     </Stack>
                                 </Stack>
                                 {i < 4 && <Divider />}

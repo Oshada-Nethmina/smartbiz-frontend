@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { Box, Button, TextField, InputAdornment, Stack, IconButton, Tooltip, Dialog, DialogTitle, DialogContent } from '@mui/material'
 import { Add, Search, Edit, Delete, Visibility } from '@mui/icons-material'
 import { customerService } from '@/services'
@@ -11,7 +11,7 @@ import toast from 'react-hot-toast'
 
 export default function CustomerList() {
     const { business } = useBusiness()
-    const navigate = useNavigate()
+    
     const [customers, setCustomers] = useState([])
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
@@ -56,13 +56,7 @@ export default function CustomerList() {
             render: (_, row) => (
                 <Stack direction="row" spacing={0.5}>
                     <Tooltip title="View"><IconButton size="small" onClick={() => setViewId(row.id)}><Visibility fontSize="small" /></IconButton></Tooltip>
-                    <Tooltip title="Edit"><IconButton size="small" onClick={() => {
-                        console.log("Row =", row);
-                        console.log("Row ID =", row.id);
-                        console.log("Customer ID =", row.customerId);
-
-                        setEditId(row.id);
-                    }}><Edit fontSize="small" /></IconButton></Tooltip>
+                    <Tooltip title="Edit"><IconButton size="small" onClick={() => setEditId(row.id)}><Edit fontSize="small" /></IconButton></Tooltip>
                     <Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => setDeleteId(row.id)}><Delete fontSize="small" /></IconButton></Tooltip>
                 </Stack>
             ),

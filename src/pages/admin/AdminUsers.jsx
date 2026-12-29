@@ -5,8 +5,12 @@ import { PageHeader, DataTable, SectionCard } from '@/components/common/UI'
 
 export default function AdminUsers() {
     const [users, setUsers] = useState([]); const [loading, setLoading] = useState(true)
-    useEffect(() => { userService.getAll().then(r => setUsers(r.data)).finally(() => setLoading(false)) }, [])
-
+    useEffect(() => {
+        userService
+            .getAll()
+            .then(res => setUsers(res.data))
+            .finally(() => setLoading(false))
+    }, [])
     const columns = [
         { key: 'name', label: 'Name' },
         { key: 'email', label: 'Email' },

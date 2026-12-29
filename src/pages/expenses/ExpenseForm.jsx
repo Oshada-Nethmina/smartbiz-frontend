@@ -6,13 +6,14 @@ import { expenseService } from '@/services'
 import { useBusiness } from '@/context/BusinessContext'
 import { useAuth } from '@/context/AuthContext'
 import { PageHeader, SectionCard } from '@/components/common/UI'
+import { todayISO } from '@/utils/date'
 import toast from 'react-hot-toast'
 
 const CATS = ['Rent', 'Utilities', 'Salaries', 'Inventory', 'Marketing', 'Transport', 'Maintenance', 'Other']
 
 export default function ExpenseForm({ onClose, onSuccess }) {
     const navigate = useNavigate(); const { business } = useBusiness(); const { user } = useAuth()
-    const [form, setForm] = useState({ amount: '', category: '', date: new Date().toISOString().split('T')[0], description: '' })
+    const [form, setForm] = useState({ amount: '', category: '', date: todayISO(), description: '' })
     const [loading, setLoading] = useState(false)
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 

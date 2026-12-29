@@ -18,7 +18,7 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
     (res) => {
-        if (res.data && res.data.hasOwnProperty('data') && (res.data.hasOwnProperty('statusCode') || res.data.hasOwnProperty('message'))) {
+        if (res.data && typeof res.data === 'object' && 'data' in res.data && 'message' in res.data) {
             res.data = res.data.data
         }
         return res
@@ -32,7 +32,7 @@ api.interceptors.response.use(
             window.location.href = '/login'
             toast.error('Session expired. Please sign in again.')
         } else if (status === 403) {
-            toast.error('Access denied.')
+            toast.error(err.response?.data?.message || 'Access denied.')
         } else if (status >= 500) {
             toast.error('Server error. Please try again.')
         } else if (status !== 404) {
