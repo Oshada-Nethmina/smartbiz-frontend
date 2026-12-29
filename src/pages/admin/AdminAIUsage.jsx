@@ -5,8 +5,8 @@ import {
 import { AutoAwesome } from '@mui/icons-material'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { adminService } from '@/services'
-import { PageHeader, SectionCard } from '@/components/common/UI'
-import { countsByType, dailyChart } from './aiTypes'
+import { PageHeader, SectionCard } from '@/components/common'
+import { countsByType, dailyChart } from '@/utils/aiUsage'
 
 const PURPLE = '#7C3AED'
 

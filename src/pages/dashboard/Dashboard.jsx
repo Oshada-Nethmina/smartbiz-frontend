@@ -4,12 +4,12 @@ import { Grid, Paper, Box, Typography, Stack, Chip, Button, Divider } from '@mui
 import { ArrowForward, Warning } from '@mui/icons-material'
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { salesService, financeService, productService, customerService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { StatCard, SectionCard } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { StatCard, SectionCard } from '@/components/common'
+import { formatCurrency } from '@/utils/format'
 
 
 
-const fmt = (n) => `LKR ${Number(n || 0).toLocaleString()}`
 
 const CustomTooltip = ({ active, payload, label }) => {
     if (!active || !payload?.length) return null
@@ -19,7 +19,7 @@ const CustomTooltip = ({ active, payload, label }) => {
             {payload.map((p) => (
                 <Stack key={p.name} direction="row" justifyContent="space-between" spacing={2}>
                     <Typography variant="caption" color="text.secondary">{p.name}</Typography>
-                    <Typography variant="caption" fontWeight={700} color={p.color}>LKR {Number(p.value).toLocaleString()}</Typography>
+                    <Typography variant="caption" fontWeight={700} color={p.color}>{formatCurrency(p.value)}</Typography>
                 </Stack>
             ))}
         </Paper>
@@ -65,9 +65,9 @@ export default function Dashboard() {
             {/* ── Stats ─────────────────────────────────── */}
             <Grid container spacing={2.5} sx={{ mb: 3 }}>
                 {[
-                    { title: 'Revenue This Month', value: fmt(stats?.totalRevenue), change: stats?.revenueChange, icon: '💰', color: 'primary' },
-                    { title: 'Expenses This Month', value: fmt(stats?.totalExpenses), change: stats?.expenseChange, icon: '💸', color: 'error' },
-                    { title: 'Profit This Month', value: fmt(stats?.netProfit), icon: '📈', color: 'success' },
+                    { title: 'Revenue This Month', value: formatCurrency(stats?.totalRevenue), change: stats?.revenueChange, icon: '💰', color: 'primary' },
+                    { title: 'Expenses This Month', value: formatCurrency(stats?.totalExpenses), change: stats?.expenseChange, icon: '💸', color: 'error' },
+                    { title: 'Profit This Month', value: formatCurrency(stats?.netProfit), icon: '📈', color: 'success' },
                     { title: 'Total Customers', value: stats?.totalCustomers ?? '—', icon: '👥', color: 'secondary' },
                 ].map((s) => (
                     <Grid size={{ xs: 12, sm: 6, xl: 3 }} key={s.title}>
@@ -138,7 +138,7 @@ export default function Dashboard() {
                                     </Box>
                                     <Stack direction="row" spacing={1.5} alignItems="center">
                                         <Chip label={s.paymentMethod || 'Cash'} size="small" color="info" />
-                                        <Typography variant="body2" fontWeight={700}>{fmt(s.totalAmount)}</Typography>
+                                        <Typography variant="body2" fontWeight={700}>{formatCurrency(s.totalAmount)}</Typography>
                                     </Stack>
                                 </Stack>
                                 {i < 4 && <Divider />}

@@ -8,8 +8,9 @@ import {
 import { Print, AutoAwesome, ArrowBack } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 import { invoiceService, aiService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { PageHeader } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { PageHeader } from '@/components/common'
+import { formatCurrency } from '@/utils/format'
 
 
 export default function InvoiceView() {
@@ -108,8 +109,8 @@ export default function InvoiceView() {
                             <TableRow key={i}>
                                 <TableCell><Typography variant="body2" fontWeight={500}>{item.productName}</Typography></TableCell>
                                 <TableCell><Typography variant="body2">{item.quantity}</Typography></TableCell>
-                                <TableCell><Typography variant="body2">LKR {Number(item.price).toLocaleString()}</Typography></TableCell>
-                                <TableCell><Typography variant="body2" fontWeight={700}>LKR {Number(item.subtotal).toLocaleString()}</Typography></TableCell>
+                                <TableCell><Typography variant="body2">{formatCurrency(item.price)}</Typography></TableCell>
+                                <TableCell><Typography variant="body2" fontWeight={700}>{formatCurrency(item.subtotal)}</Typography></TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
@@ -121,7 +122,7 @@ export default function InvoiceView() {
                 <Stack direction="row" justifyContent="flex-end" alignItems="center" spacing={3}>
                     <Typography variant="h6" fontWeight={800}>TOTAL</Typography>
                     <Typography variant="h4" fontWeight={900} color="primary.main" sx={{ fontFamily: '"Fraunces", serif' }}>
-                        LKR {Number(invoice.totalAmount || 0).toLocaleString()}
+                        {formatCurrency(invoice.totalAmount)}
                     </Typography>
                 </Stack>
 

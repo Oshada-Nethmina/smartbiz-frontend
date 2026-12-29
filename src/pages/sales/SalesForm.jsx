@@ -7,11 +7,13 @@ import {
 } from '@mui/material'
 import { Add, Delete, Save, ArrowBack } from '@mui/icons-material'
 import { salesService, customerService, productService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { useAuth } from '@/context/AuthContext'
-import { PageHeader, SectionCard } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { useAuth } from '@/hooks/useAuth'
+import { PageHeader, SectionCard } from '@/components/common'
 import { todayISO } from '@/utils/date'
 import toast from 'react-hot-toast'
+import { formatCurrency } from '@/utils/format'
+import { PAYMENT_METHODS } from '@/constants/options'
 
 const emptyItem = { productId: '', quantity: 1, price: 0, subtotal: 0 }
 
@@ -117,7 +119,7 @@ export default function SalesForm({ onClose, onSuccess }) {
                             <Grid size={{ xs: 12, sm: 4 }}>
                                 <TextField select label="Payment Method" name="paymentMethod" value={form.paymentMethod}
                                     onChange={e => setForm({ ...form, paymentMethod: e.target.value })} fullWidth>
-                                    {['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE'].map(m => <MenuItem key={m} value={m}>{m.replace('_', ' ')}</MenuItem>)}
+                                    {PAYMENT_METHODS.map(m => <MenuItem key={m} value={m}>{m.replace('_', ' ')}</MenuItem>)}
                                 </TextField>
                             </Grid>
                             <Grid size={{ xs: 12, sm: 4 }}>
@@ -158,7 +160,7 @@ export default function SalesForm({ onClose, onSuccess }) {
                                             </TableCell>
                                             <TableCell>
                                                 <Typography variant="body2" fontWeight={700}>
-                                                    LKR {Number(item.subtotal || 0).toLocaleString()}
+                                                    {formatCurrency(item.subtotal)}
                                                 </Typography>
                                             </TableCell>
                                             <TableCell sx={{ width: 48 }}>

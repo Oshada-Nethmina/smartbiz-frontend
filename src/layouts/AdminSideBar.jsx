@@ -9,7 +9,7 @@ import {
   BarChart, Star, ChevronLeft, ChevronRight, Logout,
   AdminPanelSettings, QueryStats,
 } from '@mui/icons-material'
-import { useAuth } from '@/context/AuthContext'
+import { useAuth } from '@/hooks/useAuth'
 
 const SIDEBAR_W  = 258
 const SIDEBAR_SM = 70

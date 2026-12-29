@@ -1,8 +1,8 @@
 import React from 'react'
 import { Outlet } from 'react-router-dom'
 import { Alert, Box, Button, CircularProgress } from '@mui/material'
-import { useAuth } from '@/context/AuthContext'
-import { useBusiness } from '@/context/BusinessContext'
+import { useAuth } from '@/hooks/useAuth'
+import { useBusiness } from '@/hooks/useBusiness'
 import Sidebar from './SideBar'
 import Topbar  from './TopBar'
 

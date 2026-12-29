@@ -6,7 +6,7 @@ import {
 } from '@mui/material'
 import { Add, Check, Edit } from '@mui/icons-material'
 import { subscriptionService } from '@/services'
-import { PageHeader, SectionCard } from '@/components/common/UI'
+import { PageHeader, SectionCard } from '@/components/common'
 import toast from 'react-hot-toast'
 
 const PURPLE = '#7C3AED'

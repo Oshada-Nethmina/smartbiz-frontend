@@ -3,13 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { Box, Grid, TextField, Button, Stack, CircularProgress, MenuItem } from '@mui/material'
 import { Save, ArrowBack } from '@mui/icons-material'
 import { expenseService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { useAuth } from '@/context/AuthContext'
-import { PageHeader, SectionCard } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { useAuth } from '@/hooks/useAuth'
+import { PageHeader, SectionCard } from '@/components/common'
 import { todayISO } from '@/utils/date'
 import toast from 'react-hot-toast'
-
-const CATS = ['Rent', 'Utilities', 'Salaries', 'Inventory', 'Marketing', 'Transport', 'Maintenance', 'Other']
+import { EXPENSE_CATEGORIES } from '@/constants/options'
 
 export default function ExpenseForm({ onClose, onSuccess }) {
     const navigate = useNavigate(); const { business } = useBusiness(); const { user } = useAuth()
@@ -42,7 +41,7 @@ export default function ExpenseForm({ onClose, onSuccess }) {
                         <Grid size={{ xs:6 }}><TextField label="Date" name="date" type="date" value={form.date} onChange={handleChange} required fullWidth InputLabelProps={{ shrink: true }} /></Grid>
                         <Grid size={{ xs:12 }}>
                             <TextField select label="Category" name="category" value={form.category} onChange={handleChange} required fullWidth>
-                                {CATS.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+                                {EXPENSE_CATEGORIES.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
                             </TextField>
                         </Grid>
                         <Grid size={{ xs:12 }}><TextField label="Description" name="description" value={form.description} onChange={handleChange} fullWidth multiline rows={3} /></Grid>

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Box, Chip } from '@mui/material'
 import { businessService } from '@/services'
-import { PageHeader, DataTable, SectionCard } from '@/components/common/UI'
+import { PageHeader, DataTable, SectionCard } from '@/components/common'
+import { formatDate } from '@/utils/format'
 
 export default function AdminBusinesses() {
     const [businesses, setBusinesses] = useState([]); const [loading, setLoading] = useState(true)
@@ -11,7 +12,7 @@ export default function AdminBusinesses() {
         { key: 'name', label: 'Business Name' },
         { key: 'ownerName', label: 'Owner' },
         { key: 'subscriptionPlan', label: 'Plan', render: (v) => <Chip label={v || 'Free'} size="small" color="info" /> },
-        { key: 'createdAt', label: 'Joined', render: (v) => v ? new Date(v).toLocaleDateString() : '—' },
+        { key: 'createdAt', label: 'Joined', render: (v) => formatDate(v) },
     ]
 
     return (

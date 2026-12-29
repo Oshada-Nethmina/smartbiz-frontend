@@ -1,7 +1,7 @@
 import React from 'react'
 import { Outlet, Navigate } from 'react-router-dom'
 import { Box, Typography, Stack, alpha } from '@mui/material'
-import { useAuth } from '@/context/AuthContext'
+import { useAuth } from '@/hooks/useAuth'
 
 const FEATURES = [
   'AI-powered business insights',

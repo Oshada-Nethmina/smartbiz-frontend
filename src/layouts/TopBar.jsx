@@ -2,7 +2,7 @@ import React from 'react'
 import { useLocation } from 'react-router-dom'
 import { Box, Typography, Stack, Chip, IconButton, Tooltip, alpha } from '@mui/material'
 import { Notifications, LightMode } from '@mui/icons-material'
-import { useBusiness } from '@/context/BusinessContext'
+import { useBusiness } from '@/hooks/useBusiness'
 
 
 const PAGE_TITLES = {

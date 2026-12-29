@@ -11,8 +11,9 @@ import {
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 import { adminService, businessService, subscriptionService, userService } from '@/services'
 import { monthlyTotals } from '@/utils/date'
-import { countsByType } from './aiTypes'
-import { PageHeader, SectionCard } from '@/components/common/UI'
+import { countsByType } from '@/utils/aiUsage'
+import { PageHeader, SectionCard } from '@/components/common'
+import { formatDate } from '@/utils/format'
 
 const PURPLE = '#7C3AED'
 const PIE_COLORS = ['#7C3AED', '#A855F7', '#C4B5FD', '#EDE9FE']
@@ -205,7 +206,7 @@ export default function AdminDashboard() {
                       <TableCell sx={{ fontWeight: 600 }}>{b.name}</TableCell>
                       <TableCell sx={{ color: 'text.secondary', fontSize: 13 }}>{b.ownerName || '—'}</TableCell>
                       <TableCell><Chip label={b.subscriptionPlan || 'Free'} size="small" color="secondary" sx={{ fontWeight: 600 }} /></TableCell>
-                      <TableCell sx={{ color: 'text.secondary', fontSize: 13 }}>{b.createdAt ? new Date(b.createdAt).toLocaleDateString() : '—'}</TableCell>
+                      <TableCell sx={{ color: 'text.secondary', fontSize: 13 }}>{formatDate(b.createdAt)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

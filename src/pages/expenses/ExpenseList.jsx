@@ -3,10 +3,11 @@ import React, { useEffect, useState } from 'react'
 import { Box, Button, Stack, IconButton, Tooltip, Chip, Dialog, DialogTitle, DialogContent } from '@mui/material'
 import { Add, Delete } from '@mui/icons-material'
 import { expenseService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { PageHeader, DataTable, SectionCard, ConfirmDialog } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { PageHeader, DataTable, SectionCard, ConfirmDialog } from '@/components/common'
 import ExpenseForm from './ExpenseForm'
 import toast from 'react-hot-toast'
+import { formatCurrency, formatDate } from '@/utils/format'
 
 export default function ExpenseList() {
     const { business } = useBusiness()
@@ -34,10 +35,10 @@ export default function ExpenseList() {
     const total = expenses.reduce((s, e) => s + Number(e.amount || 0), 0)
 
     const columns = [
-        { key: 'date', label: 'Date', render: (v) => v ? new Date(v).toLocaleDateString() : '—' },
+        { key: 'date', label: 'Date', render: (v) => formatDate(v) },
         { key: 'category', label: 'Category', render: (v) => <Chip label={v || 'Other'} size="small" color="warning" /> },
         { key: 'description', label: 'Description', render: (v) => v || '—' },
-        { key: 'amount', label: 'Amount', render: (v) => `LKR ${Number(v || 0).toLocaleString()}` },
+        { key: 'amount', label: 'Amount', render: (v) => formatCurrency(v) },
         {
             key: 'actions', label: '', render: (_, row) => (
                 <Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => setDeleteId(row.id)}><Delete fontSize="small" /></IconButton></Tooltip>

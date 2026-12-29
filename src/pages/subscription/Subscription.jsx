@@ -5,9 +5,10 @@ import {
 } from '@mui/material'
 import { CheckCircle, Star } from '@mui/icons-material'
 import { subscriptionService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { PageHeader } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { PageHeader } from '@/components/common'
 import toast from 'react-hot-toast'
+import { formatCurrency, formatDate } from '@/utils/format'
 
 export default function Subscription() {
     const { business } = useBusiness()
@@ -47,7 +48,7 @@ export default function Subscription() {
                     <Stack direction="row" justifyContent="space-between" alignItems="center" width="100%">
                         <Box>
                             <Typography variant="subtitle2" fontWeight={700}>{current.status === 'ACTIVE' ? 'Active Plan' : 'Plan'}: {current.planName}</Typography>
-                            <Typography variant="body2">Renews: {current.endDate ? new Date(current.endDate).toLocaleDateString() : '—'}</Typography>
+                            <Typography variant="body2">Renews: {formatDate(current.endDate)}</Typography>
                         </Box>
                         <Chip label={current.status} color={current.status === 'ACTIVE' ? 'success' : 'warning'} size="small" />
                     </Stack>
@@ -105,7 +106,7 @@ export default function Subscription() {
                                 <Typography variant="h5" fontWeight={800} sx={{ fontFamily: '"Fraunces", serif', mb: 1, color: isPopular ? 'primary.main' : 'text.primary' }}>{plan.name}</Typography>
                                 <Stack direction="row" alignItems="baseline" spacing={0.5} my={2} flexWrap="wrap">
                                     <Typography variant="h4" fontWeight={900} sx={{ fontFamily: '"Inter", "Roboto", sans-serif', color: 'text.primary', lineHeight: 1, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
-                                        LKR {Number(plan.price).toLocaleString()}
+                                        {formatCurrency(plan.price)}
                                     </Typography>
                                     <Typography variant="body1" color="text.secondary" fontWeight={500}>/month</Typography>
                                 </Stack>

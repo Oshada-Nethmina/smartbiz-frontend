@@ -5,7 +5,7 @@ import {
     CircularProgress, Stack, Grid, InputAdornment, IconButton,
 } from '@mui/material'
 import { Visibility, VisibilityOff } from '@mui/icons-material'
-import { useAuth } from '@/context/AuthContext'
+import { useAuth } from '@/hooks/useAuth'
 import toast from 'react-hot-toast'
 
 const BLUE = '#1B4FD8'

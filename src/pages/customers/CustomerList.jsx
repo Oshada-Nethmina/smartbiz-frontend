@@ -3,11 +3,12 @@ import React, { useEffect, useState } from 'react'
 import { Box, Button, TextField, InputAdornment, Stack, IconButton, Tooltip, Dialog, DialogTitle, DialogContent } from '@mui/material'
 import { Add, Search, Edit, Delete, Visibility } from '@mui/icons-material'
 import { customerService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { PageHeader, DataTable, StatusChip, SectionCard, ConfirmDialog } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { PageHeader, DataTable, StatusChip, SectionCard, ConfirmDialog } from '@/components/common'
 import CustomerForm from './CustomerForm'
 import CustomerDetail from './CustomerDetail'
 import toast from 'react-hot-toast'
+import { formatDate } from '@/utils/format'
 
 export default function CustomerList() {
     const { business } = useBusiness()
@@ -50,7 +51,7 @@ export default function CustomerList() {
         { key: 'name', label: 'Name' },
         { key: 'email', label: 'Email' },
         { key: 'phone', label: 'Phone' },
-        { key: 'createdAt', label: 'Added', render: (v) => v ? new Date(v).toLocaleDateString() : '—' },
+        { key: 'createdAt', label: 'Added', render: (v) => formatDate(v) },
         {
             key: 'actions', label: '', width: 120,
             render: (_, row) => (

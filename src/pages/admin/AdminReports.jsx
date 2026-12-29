@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { Box, Grid, Typography, Chip, Paper } from '@mui/material'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from 'recharts'
 import { adminService, businessService, userService } from '@/services'
-import { PageHeader, SectionCard, DataTable } from '@/components/common/UI'
+import { PageHeader, SectionCard, DataTable } from '@/components/common'
 import { monthlyTotals } from '@/utils/date'
-import { AI_TYPES, dailyChart } from './aiTypes'
+import { AI_TYPES } from '@/constants/aiTypes'
+import { dailyChart } from '@/utils/aiUsage'
 
 const PURPLE = '#7C3AED'
 

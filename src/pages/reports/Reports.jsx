@@ -6,12 +6,12 @@ import {
     ResponsiveContainer, PieChart, Pie, Cell, Legend,
 } from 'recharts'
 import { reportService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { PageHeader, SectionCard, StatCard } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { PageHeader, SectionCard, StatCard } from '@/components/common'
+import { formatCurrency } from '@/utils/format'
 
 const COLORS = ['#1B4FD8', '#0EA5E9', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6']
 const RANGES = { weekly: 'Last 4 weeks', monthly: 'Last 6 months', yearly: 'Last 4 years' }
-const fmt = (n) => `LKR ${Number(n || 0).toLocaleString()}`
 const tooltipStyle = { borderRadius: 10, border: '1px solid #E2E8F0', fontFamily: '"Plus Jakarta Sans"' }
 const legendStyle = { fontFamily: '"Plus Jakarta Sans"', fontSize: 13 }
 
@@ -72,9 +72,9 @@ export default function Reports() {
                 <>
                     <Grid container spacing={2.5} sx={{ mb: 3 }}>
                         {[
-                            { title: 'Revenue', value: fmt(result.profit.revenue), icon: '💰', color: 'primary' },
-                            { title: 'Expenses', value: fmt(result.profit.expenses), icon: '💸', color: 'error' },
-                            { title: 'Profit', value: fmt(result.profit.profit), icon: '📈', color: 'success' },
+                            { title: 'Revenue', value: formatCurrency(result.profit.revenue), icon: '💰', color: 'primary' },
+                            { title: 'Expenses', value: formatCurrency(result.profit.expenses), icon: '💸', color: 'error' },
+                            { title: 'Profit', value: formatCurrency(result.profit.profit), icon: '📈', color: 'success' },
                             { title: 'Margin', value: `${result.profit.margin}%`, icon: '📊', color: 'secondary' },
                         ].map(s => <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={s.title}><StatCard {...s} /></Grid>)}
                     </Grid>
@@ -87,7 +87,7 @@ export default function Reports() {
                                         <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
                                         <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
                                         <YAxis tick={{ fontSize: 12, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-                                        <Tooltip contentStyle={tooltipStyle} formatter={(v, name) => [fmt(v), name]} />
+                                        <Tooltip contentStyle={tooltipStyle} formatter={(v, name) => [formatCurrency(v), name]} />
                                         <Legend wrapperStyle={legendStyle} />
                                         <Bar dataKey="revenue" name="Revenue" fill="#1B4FD8" radius={[5, 5, 0, 0]} />
                                         <Bar dataKey="expenses" name="Expenses" fill="#EF4444" radius={[5, 5, 0, 0]} opacity={0.85} />
@@ -106,7 +106,7 @@ export default function Reports() {
                                             <Pie data={categories} dataKey="value" nameKey="name" cx="50%" cy="46%" outerRadius={100}>
                                                 {categories.map((c, i) => <Cell key={c.name} fill={COLORS[i % COLORS.length]} />)}
                                             </Pie>
-                                            <Tooltip contentStyle={tooltipStyle} formatter={(v, name) => [fmt(v), name]} />
+                                            <Tooltip contentStyle={tooltipStyle} formatter={(v, name) => [formatCurrency(v), name]} />
                                             <Legend wrapperStyle={legendStyle} />
                                         </PieChart>
                                     </ResponsiveContainer>

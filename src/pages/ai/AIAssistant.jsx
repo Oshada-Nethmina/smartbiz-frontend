@@ -7,8 +7,8 @@ import {
   AutoAwesome, BarChart, Email, Campaign, Receipt, Send, ContentCopy,
 } from '@mui/icons-material'
 import { aiService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { PageHeader, SectionCard } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { PageHeader, SectionCard } from '@/components/common'
 import toast from 'react-hot-toast'
 
 const BLUE = '#1B4FD8'

@@ -3,10 +3,11 @@ import React, { useEffect, useState } from 'react'
 import { Box, Button, TextField, InputAdornment, Stack, IconButton, Tooltip, Chip, Dialog, DialogTitle, DialogContent } from '@mui/material'
 import { Add, Search, Edit, Delete } from '@mui/icons-material'
 import { productService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { PageHeader, DataTable, SectionCard, ConfirmDialog } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { PageHeader, DataTable, SectionCard, ConfirmDialog } from '@/components/common'
 import ProductForm from './ProductForm'
 import toast from 'react-hot-toast'
+import { formatCurrency } from '@/utils/format'
 
 export default function ProductList() {
     const { business } = useBusiness()
@@ -38,7 +39,7 @@ export default function ProductList() {
     const columns = [
         { key: 'name', label: 'Product Name' },
         { key: 'category', label: 'Category' },
-        { key: 'cost', label: 'Cost', render: (v) => `LKR ${Number(v || 0).toLocaleString()}` },
+        { key: 'cost', label: 'Cost', render: (v) => formatCurrency(v) },
         {
             key: 'quantity', label: 'Stock', render: (v) => (
                 <Chip label={v} size="small" color={v <= 5 ? 'error' : v <= 20 ? 'warning' : 'success'} />

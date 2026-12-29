@@ -10,8 +10,8 @@ import {
   AdminPanelSettings, Business, SupervisedUserCircle,
   ChevronLeft, ChevronRight, Logout,
 } from '@mui/icons-material'
-import { useAuth }     from '@/context/AuthContext'
-import { useBusiness } from '@/context/BusinessContext'
+import { useAuth }     from '@/hooks/useAuth'
+import { useBusiness } from '@/hooks/useBusiness'
 
 const SIDEBAR_W  = 258
 const SIDEBAR_SM = 70

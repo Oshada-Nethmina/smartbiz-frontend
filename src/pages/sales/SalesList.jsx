@@ -3,10 +3,11 @@ import React, { useEffect, useState } from 'react'
 import { Box, Button, Stack, IconButton, Tooltip, Chip, Dialog, DialogTitle, DialogContent } from '@mui/material'
 import { Add, Visibility } from '@mui/icons-material'
 import { salesService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { PageHeader, DataTable, SectionCard } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { PageHeader, DataTable, SectionCard } from '@/components/common'
 import SalesForm from './SalesForm'
 import SalesDetail from './SalesDetail'
+import { formatCurrency, formatDate } from '@/utils/format'
 
 export default function SalesList() {
   const { business } = useBusiness()
@@ -17,7 +18,6 @@ export default function SalesList() {
   
 
   const fetchSales = () => {
-    setLoading(true)
     salesService.getAll(business.id)
       .then(r => setSales(r.data))
       .catch(err => console.error(err))
@@ -29,9 +29,9 @@ export default function SalesList() {
   }, [business]);
 
   const columns = [
-    { key: 'salesDate', label: 'Date', render: (v) => v ? new Date(v).toLocaleDateString() : '—' },
+    { key: 'salesDate', label: 'Date', render: (v) => formatDate(v) },
     { key: 'customerName', label: 'Customer' },
-    { key: 'totalAmount', label: 'Total', render: (v) => `LKR ${Number(v || 0).toLocaleString()}` },
+    { key: 'totalAmount', label: 'Total', render: (v) => formatCurrency(v) },
     { key: 'paymentMethod', label: 'Payment', render: (v) => <Chip label={v || 'Cash'} size="small" color="info" /> },
     {
       key: 'actions', label: '', render: (_, row) => (

@@ -3,8 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Box, Grid, TextField, Button, Stack, CircularProgress, MenuItem } from '@mui/material'
 import { Save, ArrowBack } from '@mui/icons-material'
 import { productService, supplierService } from '@/services'
-import { useBusiness } from '@/context/BusinessContext'
-import { PageHeader, SectionCard } from '@/components/common/UI'
+import { useBusiness } from '@/hooks/useBusiness'
+import { PageHeader, SectionCard } from '@/components/common'
 import toast from 'react-hot-toast'
 
 export default function ProductForm({ onClose, onSuccess, productId }) {

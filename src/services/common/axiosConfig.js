@@ -1,5 +1,6 @@
 import axios from 'axios'
 import toast from 'react-hot-toast'
+import { TOKEN_KEY, USER_KEY } from '@/constants/storageKeys'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1',
@@ -9,7 +10,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem('sb_token')
+        const token = localStorage.getItem(TOKEN_KEY)
         if (token) config.headers.Authorization = `Bearer ${token}`
         return config
     },
@@ -24,19 +25,19 @@ api.interceptors.response.use(
         return res
     },
     (err) => {
+        // The login and register pages show their own errors
+        if (err.config?.url?.startsWith('/auth/')) return Promise.reject(err)
+
         const status = err.response?.status
-        const message = err.response?.data?.message || 'Something went wrong'
+        const message = err.response?.data?.message
         if (status === 401) {
-            localStorage.removeItem('sb_token')
-            localStorage.removeItem('sb_user')
+            localStorage.removeItem(TOKEN_KEY)
+            localStorage.removeItem(USER_KEY)
             window.location.href = '/login'
-            toast.error('Session expired. Please sign in again.')
-        } else if (status === 403) {
-            toast.error(err.response?.data?.message || 'Access denied.')
-        } else if (status >= 500) {
-            toast.error('Server error. Please try again.')
-        } else if (status !== 404) {
-            toast.error(message)
+        } else if (!err.response) {
+            toast.error('Cannot reach the server. Please try again.')
+        } else {
+            toast.error(message || 'Something went wrong')
         }
         return Promise.reject(err)
     }

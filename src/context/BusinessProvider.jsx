@@ -1,8 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { businessService } from '@/services'
-import { useAuth } from './AuthContext'
+import { BusinessContext } from './BusinessContext'
+import { useAuth } from '@/hooks/useAuth'
 
-const BusinessContext = createContext(null)
 
 export function BusinessProvider({ children }) {
   const { user } = useAuth()
@@ -14,16 +14,17 @@ export function BusinessProvider({ children }) {
   // Ignore data left over from a previously signed-in user
   const business = loaded && loaded.id === businessId ? loaded : null
 
-  const fetchBusiness = useCallback(async (id) => {
-    if (!id) return
-    try {
-      const res = await businessService.getById(id)
-      setBusiness(res.data)
-      setFailedId(null)
-    } catch (err) {
-      console.error('Failed to load business:', err)
-      setFailedId(id)
-    }
+  const fetchBusiness = useCallback((id) => {
+    if (!id) return Promise.resolve()
+    return businessService.getById(id)
+      .then(res => {
+        setBusiness(res.data)
+        setFailedId(null)
+      })
+      .catch(err => {
+        console.error('Failed to load business:', err)
+        setFailedId(id)
+      })
   }, [])
 
   useEffect(() => {
@@ -40,5 +41,3 @@ export function BusinessProvider({ children }) {
     </BusinessContext.Provider>
   )
 }
-
-export const useBusiness = () => useContext(BusinessContext)

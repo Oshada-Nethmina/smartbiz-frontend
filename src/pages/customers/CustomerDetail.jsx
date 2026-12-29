@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { Box, Grid, Typography, Button, Stack, Divider, CircularProgress } from '@mui/material'
 import { Edit, ArrowBack } from '@mui/icons-material'
 import { customerService } from '@/services'
-import { PageHeader, SectionCard } from '@/components/common/UI'
+import { PageHeader, SectionCard } from '@/components/common'
+import { formatDate } from '@/utils/format'
 
 const Row = ({ label, value }) => (
     <Box>
@@ -60,7 +61,7 @@ export default function CustomerDetail({ customerId, onClose, onEdit }) {
                 <Row label="Email" value={customer.email} />
                 <Row label="Phone" value={customer.phone} />
                 <Row label="Address" value={customer.address} />
-                <Row label="Added On" value={customer.createdAt ? new Date(customer.createdAt).toLocaleDateString() : '—'} />
+                <Row label="Added On" value={formatDate(customer.createdAt)} />
             </SectionCard>
         </Box>
     )
