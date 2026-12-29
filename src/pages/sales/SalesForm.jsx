@@ -10,6 +10,7 @@ import { salesService, customerService, productService } from '@/services'
 import { useBusiness } from '@/context/BusinessContext'
 import { useAuth } from '@/context/AuthContext'
 import { PageHeader, SectionCard } from '@/components/common/UI'
+import { todayISO } from '@/utils/date'
 import toast from 'react-hot-toast'
 
 const emptyItem = { productId: '', quantity: 1, price: 0, subtotal: 0 }
@@ -19,7 +20,7 @@ export default function SalesForm({ onClose, onSuccess }) {
     const { business } = useBusiness()
     const { user } = useAuth()
 
-    const [form, setForm] = useState({ customerId: '', paymentMethod: 'CASH', salesDate: new Date().toISOString().split('T')[0] })
+    const [form, setForm] = useState({ customerId: '', paymentMethod: 'CASH', salesDate: todayISO() })
     const [items, setItems] = useState([{ ...emptyItem }])
     const [customers, setCustomers] = useState([])
     const [products, setProducts] = useState([])
@@ -53,10 +54,16 @@ export default function SalesForm({ onClose, onSuccess }) {
     const total = items.reduce((s, item) => s + (Number(item.subtotal) || 0), 0)
 
     const handleSubmit = async (e) => {
-        e.preventDefault(); setLoading(true)
+        e.preventDefault()
+        if (items.some(it => !it.productId)) {
+            toast.error('Select a product for every row')
+            return
+        }
+        setLoading(true)
         try {
             const payload = {
                 ...form,
+                customerId: form.customerId || null,
                 businessId: business.id,
                 userId: user?.id,
                 totalAmount: total,
@@ -140,7 +147,7 @@ export default function SalesForm({ onClose, onSuccess }) {
                                             <TableCell sx={{ minWidth: 220 }}>
                                                 <TextField select size="small" value={item.productId} onChange={e => updateItem(i, 'productId', e.target.value)} fullWidth>
                                                     <MenuItem value="">Select product</MenuItem>
-                                                    {products.map(p => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
+                                                    {products.map(p => <MenuItem key={p.id} value={p.id} disabled={!p.quantity}>{p.name} ({p.quantity ?? 0} in stock)</MenuItem>)}
                                                 </TextField>
                                             </TableCell>
                                             <TableCell sx={{ width: 80 }}>

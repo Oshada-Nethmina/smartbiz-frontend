@@ -101,7 +101,9 @@ export function DataTable({ columns, data = [], loading = false, emptyMessage = 
     )
   }
 
-  const paginated = data.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+  // Searching or deleting can leave fewer pages than the one being viewed
+  const safePage = Math.min(page, Math.max(0, Math.ceil(data.length / rowsPerPage) - 1))
+  const paginated = data.slice(safePage * rowsPerPage, safePage * rowsPerPage + rowsPerPage)
 
   return (
     <Box>
@@ -141,7 +143,7 @@ export function DataTable({ columns, data = [], loading = false, emptyMessage = 
         <TablePagination
           component="div"
           count={data.length}
-          page={page}
+          page={safePage}
           onPageChange={(_, p) => setPage(p)}
           rowsPerPage={rowsPerPage}
           onRowsPerPageChange={(e) => { setRowsPerPage(+e.target.value); setPage(0) }}

@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom'
 import { invoiceService, aiService } from '@/services'
 import { useBusiness } from '@/context/BusinessContext'
 import { PageHeader } from '@/components/common/UI'
-import toast from 'react-hot-toast'
+
 
 export default function InvoiceView() {
     const { id } = useParams()
@@ -29,7 +29,7 @@ export default function InvoiceView() {
         try {
             const res = await aiService.summarizeInvoice(id)
             setAiSummary(res.data.result)
-        } catch { toast.error('AI summary failed') } finally { setAiLoading(false) }
+        } catch { /* the API client already shows the error */ } finally { setAiLoading(false) }
     }
 
     if (!invoice) return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}><CircularProgress /></Box>

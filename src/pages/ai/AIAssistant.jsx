@@ -50,11 +50,8 @@ export default function AIAssistant() {
       else if (tab === 1) res = await aiService.generateEmail(business.id, prompt)
       else if (tab === 2) res = await aiService.generateMarketing(business.id, prompt)
       else if (tab === 3) res = await aiService.summarizeInvoice(Number(invoiceId))
-      setResponse(res.data?.content || res.data?.response || res.data?.text || JSON.stringify(res.data))
-    } catch (err) {
-      const msg = err.response?.data?.message || 'AI request failed. Please try again.'
-      toast.error(msg)
-    } finally {
+      setResponse(res.data?.result || 'No response generated.')
+    } catch { /* the API client already shows the error */ } finally {
       setLoading(false)
     }
   }

@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { Box, Typography, Stack, Chip, IconButton, Tooltip, alpha } from '@mui/material'
 import { Notifications, LightMode } from '@mui/icons-material'
 import { useBusiness } from '@/context/BusinessContext'
-import { useAuth } from '@/context/AuthContext'
+
 
 const PAGE_TITLES = {
     '/dashboard': 'Dashboard',
@@ -22,10 +22,10 @@ const PAGE_TITLES = {
 }
 
 
-export default function MainLayout({ children }) {
+export default function TopBar() {
     const { pathname } = useLocation()
     const { business } = useBusiness()
-    const { user } = useAuth()
+    
 
     const base = '/' + pathname.split('/')[1]
     const title = PAGE_TITLES[pathname] || PAGE_TITLES[base] || 'SmartBiz'

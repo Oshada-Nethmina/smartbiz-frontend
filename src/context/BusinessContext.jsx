@@ -1,28 +1,38 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { businessService } from '@/services'
 import { useAuth } from './AuthContext'
 
 const BusinessContext = createContext(null)
 
 export function BusinessProvider({ children }) {
-  const { user, isAuthenticated } = useAuth()
-  const [business, setBusiness] = useState(null)
-  const [loading, setLoading] = useState(false)
+  const { user } = useAuth()
+  const businessId = user?.businessId
 
-  useEffect(() => {
+  const [loaded, setBusiness] = useState(null)
+  const [failedId, setFailedId] = useState(null)
 
-    if (isAuthenticated() && user?.businessId) fetchBusiness(user.businessId)
-  }, [user])
+  // Ignore data left over from a previously signed-in user
+  const business = loaded && loaded.id === businessId ? loaded : null
 
-  const fetchBusiness = async (id) => {
+  const fetchBusiness = useCallback(async (id) => {
+    if (!id) return
     try {
-      setLoading(true)
       const res = await businessService.getById(id)
       setBusiness(res.data)
-    } catch { /* silent */ } finally { setLoading(false) }
-  }
+      setFailedId(null)
+    } catch (err) {
+      console.error('Failed to load business:', err)
+      setFailedId(id)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchBusiness(businessId)
+  }, [businessId, fetchBusiness])
 
   const updateBusiness = (data) => setBusiness(prev => ({ ...prev, ...data }))
+
+  const loading = !!businessId && !business && failedId !== businessId
 
   return (
     <BusinessContext.Provider value={{ business, loading, fetchBusiness, updateBusiness }}>

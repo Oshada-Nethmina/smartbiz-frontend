@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { Box, Button, TextField, InputAdornment, Stack, IconButton, Tooltip, Chip, Dialog, DialogTitle, DialogContent } from '@mui/material'
 import { Add, Search, Edit, Delete } from '@mui/icons-material'
 import { productService } from '@/services'
@@ -9,7 +9,7 @@ import ProductForm from './ProductForm'
 import toast from 'react-hot-toast'
 
 export default function ProductList() {
-    const { business } = useBusiness(); const navigate = useNavigate()
+    const { business } = useBusiness()
     const [products, setProducts] = useState([]); const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
     const [deleteId, setDeleteId] = useState(null); const [deleting, setDeleting] = useState(false)

@@ -18,10 +18,7 @@ export default function Subscription() {
     useEffect(() => {
         subscriptionService
             .getPlans()
-            .then((r) => {
-                console.log("Plans:", r.data);
-                setPlans(r.data);
-            })
+            .then((r) => setPlans(r.data.filter(p => p.active)))
             .catch(console.error);
 
         if (business?.id) {
@@ -46,13 +43,13 @@ export default function Subscription() {
             <PageHeader title="Subscription Plans" subtitle="Choose the best plan for your business" />
 
             {current && (
-                <Alert severity="success" icon={<Star />} sx={{ mb: 3 }}>
+                <Alert severity={current.status === 'ACTIVE' ? 'success' : 'warning'} icon={<Star />} sx={{ mb: 3 }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center" width="100%">
                         <Box>
-                            <Typography variant="subtitle2" fontWeight={700}>Active Plan: {current.planName}</Typography>
+                            <Typography variant="subtitle2" fontWeight={700}>{current.status === 'ACTIVE' ? 'Active Plan' : 'Plan'}: {current.planName}</Typography>
                             <Typography variant="body2">Renews: {current.endDate ? new Date(current.endDate).toLocaleDateString() : '—'}</Typography>
                         </Box>
-                        <Chip label={current.status} color="success" size="small" />
+                        <Chip label={current.status} color={current.status === 'ACTIVE' ? 'success' : 'warning'} size="small" />
                     </Stack>
                 </Alert>
             )}
@@ -66,8 +63,7 @@ export default function Subscription() {
                 {plans.map((plan) => {
 
                     const isActive =
-                        current?.planId === plan.planId ||
-                        current?.planName === plan.name;
+                        current?.status === 'ACTIVE' && current?.planId === plan.planId;
 
                     const isLoading = loading === String(plan.planId);
 

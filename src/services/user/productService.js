@@ -6,6 +6,6 @@ export const productService = {
     create: (data) => api.post('/product/save', data),
     update: (bId, pId, data) =>
         api.put(`/product/update/${bId}/${pId}`, data),
-    delete: (bId, pId) => api.delete(`/product/delete/business/${bId}/${pId}`),
+    delete: (bId, pId) => api.delete(`/product/delete/${bId}/${pId}`),
     getLowStock: (bId) => api.get(`/product/low-stock?businessId=${bId}`),
 }
